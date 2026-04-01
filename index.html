@@ -40,6 +40,10 @@
        ═══════════════════════════════════════════════ -->
   <main class="main">
 
+    <div id="balance-alert" class="negative-warning">
+      <span>⚠️</span> Warning: Your total balance is currently negative.
+    </div>
+    
     <!-- Page header -->
     <div class="page-header">
       <div>
@@ -75,6 +79,23 @@
       <h3>Total Spend by Category</h3>
       <canvas id="spendChart" height="120"></canvas>
     </div>
+
+    <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px;">
+      <div class="section-title" style="margin: 0;">Monthly Budget Goals</div>
+      <button class="btn btn-ghost" style="font-size: 12px; padding: 4px 8px;" onclick="toggleBudgetSettings()">⚙ Manage</button>
+    </div>
+
+    <div id="budget-settings" class="budget-card" style="display: none; margin-bottom: 20px; border: 1px solid var(--accent2); background: rgba(74, 240, 200, 0.03);">
+      <h4 style="margin-bottom: 15px; font-family: 'DM Mono'; font-weight: 500; font-size: 14px;">Set Monthly Limits</h4>
+      <div id="settings-fields" class="form-grid">
+        </div>
+      <div class="modal-actions" style="margin-top: 20px; justify-content: flex-end;">
+        <button class="btn btn-primary" onclick="updateAllBudgets()">Update Limits</button>
+      </div>
+    </div>
+
+    <div class="budget-card" id="budget-goals-container">
+      </div>
 
     <!-- ── Recent transactions ── -->
     <div>

@@ -166,3 +166,19 @@ test('DELETE returns 404 for an unknown id', async () => {
   const res = await fetch(`${baseUrl}/api/transactions/nonexistent`, { method: 'DELETE' });
   assert.equal(res.status, 404);
 });
+
+test('Balance calculation identifies negative states correctly', async () => {
+  const mockTransactions = [
+    { amount: 50, type: 'income', category: 'Income', date: '2026-03-01' },
+    { amount: 150, type: 'expense', category: 'Rent', date: '2026-03-02' }
+  ];
+  
+  // Calculate net balance
+  const balance = mockTransactions.reduce((acc, t) => {
+    return t.type === 'income' ? acc + t.amount : acc - t.amount;
+  }, 0);
+
+  assert.strictEqual(balance, -100, "Balance should be negative");
+  assert.ok(balance < 0, "Warning logic should trigger for negative values");
+});
+

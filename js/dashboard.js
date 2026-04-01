@@ -16,6 +16,93 @@ function renderPage() {
   renderRecentList();
   renderTrendChart();
   renderSpendChart();
+  renderBudgetGoals();
+  checkNegativeBalance();
+}
+
+/**
+ * FEATURE: Negative Balance Alert
+ */
+function checkNegativeBalance() {
+  const { transactions } = loadState();
+  const { balance } = getStats(transactions);
+  const alertEl = document.getElementById('balance-alert');
+  
+  if (alertEl) {
+    if (balance < 0) {
+      alertEl.classList.add('visible');
+    } else {
+      alertEl.classList.remove('visible');
+    }
+  }
+}
+
+/* ============================================================
+   FEATURE: Budget Goals Management
+   ============================================================ */
+
+/** Toggles the settings panel and populates it with current values */
+function toggleBudgetSettings() {
+  const panel = document.getElementById('budget-settings');
+  const fields = document.getElementById('settings-fields');
+  const limits = loadBudgetLimits(); // From state.js
+
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    // Create an input for every category defined in your budget
+    fields.innerHTML = Object.entries(limits).map(([cat, val]) => `
+      <div class="field">
+        <label style="font-size: 11px; color: var(--muted);">${cat}</label>
+        <input type="number" 
+               data-cat="${cat}" 
+               value="${val}" 
+               style="width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 4px; font-family: 'DM Mono';">
+      </div>
+    `).join('');
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+/** Reads the inputs and saves them back to LocalStorage */
+function updateAllBudgets() {
+  const inputs = document.querySelectorAll('#settings-fields input');
+  const newLimits = {};
+
+  inputs.forEach(input => {
+    newLimits[input.dataset.cat] = parseFloat(input.value) || 0;
+  });
+
+  saveBudgetLimits(newLimits); // From state.js
+  toggleBudgetSettings();      // Hide the panel
+  renderPage();                // Refresh the bars with new limits
+}
+
+/** Renders the visual progress bars */
+function renderBudgetGoals() {
+  const container = document.getElementById('budget-goals-container');
+  if (!container) return;
+
+  const budgetData = getBudgetData(); // From state.js
+
+  container.innerHTML = budgetData.map(item => `
+    <div class="budget-item" style="margin-bottom: 20px;">
+      <div class="budget-info" style="display: flex; justify-content: space-between; margin-bottom: 8px; font-family: 'DM Mono'; font-size: 12px;">
+        <span>${item.category}</span>
+        <span style="color: ${item.isOver ? 'var(--expense-color)' : 'var(--muted)'}">
+          $${item.spent.toFixed(2)} / $${item.limit}
+        </span>
+      </div>
+      <div class="budget-progress-bg" style="background: var(--surface2); height: 8px; border-radius: 4px; overflow: hidden;">
+        <div class="budget-progress-fill" 
+             style="width: ${item.percent}%; 
+                    height: 100%;
+                    transition: width 0.4s ease;
+                    background: ${item.percent > 90 ? 'var(--expense-color)' : 'var(--accent2)'}">
+        </div>
+      </div>
+    </div>
+  `).join('');
 }
 
 /* ============================================================
